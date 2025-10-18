@@ -1,0 +1,10 @@
+awesome	4
+great	3
+good	2
+bad	-3
+terrible	-4
+no sense	-2
+fed up	-3
+nice	2
+tasty	3
+incredible	4

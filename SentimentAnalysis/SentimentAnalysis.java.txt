@@ -1,0 +1,69 @@
+// SentimentAnalysis.java
+// Uses the custom HashMap to perform sentiment analysis
+// Author: <your name>
+
+import java.io.*;
+import java.util.*;
+
+public class SentimentAnalysis {
+
+    public static void main(String[] args) throws IOException {
+        // Create HashMap (word/phrase -> sentiment value)
+        HashMap<String, Integer> sentiments = new HashMap<>(2500);
+
+        // Load sentiments.txt
+        File file = new File("sentiments.txt");
+        Scanner inFile = new Scanner(file);
+        while (inFile.hasNextLine()) {
+            String line = inFile.nextLine();
+            if (line.trim().isEmpty()) continue;
+            String[] parts = line.split("\\t");
+            if (parts.length == 2) {
+                String word = parts[0];
+                int value = Integer.parseInt(parts[1]);
+                sentiments.put(word, value);
+            }
+        }
+        inFile.close();
+
+        // Read user input
+        Scanner in = new Scanner(System.in);
+        System.out.println("Enter text:");
+        int total = 0;
+        int words = 0;
+        String prev = "";
+
+        while (true) {
+            String line = in.nextLine();
+            if (line.equals("END")) break;
+
+            // Clean and split words
+            String[] wordList = line.replaceAll("[^a-zA-Z ]", "")
+                                    .toLowerCase()
+                                    .split("\\s+");
+
+            for (String w : wordList) {
+                if (w.isEmpty()) continue;
+                words++;
+
+                // Single word
+                Integer val = sentiments.get(w);
+                if (val != null) total += val;
+
+                // Two-word phrase
+                String phrase = prev + " " + w;
+                Integer phraseVal = sentiments.get(phrase.trim());
+                if (phraseVal != null) total += phraseVal;
+
+                prev = w;
+            }
+        }
+
+        // Results
+        double avg = (words == 0) ? 0 : (double) total / words;
+        System.out.printf("Words: %d%n", words);
+        System.out.printf("Sentiment: %d%n", total);
+        System.out.printf("Overall: %.2f%n", avg);
+        in.close();
+    }
+}
